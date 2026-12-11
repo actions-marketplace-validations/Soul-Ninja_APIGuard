@@ -13,7 +13,7 @@ Logs in as two users and proves whether one can reach the other's data, from you
 
 ---
 
-## 🎯 What It Finds
+## What It Finds
 
 | Category | OWASP | What It Checks | Demo Target Example |
 |---|:---:|---|---|
@@ -25,7 +25,7 @@ Logs in as two users and proves whether one can reach the other's data, from you
 
 ---
 
-## ⚡ Quick Start
+## Quick Start
 
 ### Path A: Try It Now (Built-In Vulnerable Target)
 
@@ -71,7 +71,7 @@ Add `--mutations` to enable mutating tests (`PATCH`, `DELETE`), or `--dry-run` t
 
 ---
 
-## 🤖 GitHub Action
+## GitHub Action
 
 Run graph-guided authorization scans on every pull request with the official composite action:
 
@@ -112,7 +112,7 @@ jobs:
 
 ---
 
-## 💡 Why It's Different
+## Why It's Different
 
 - **Two-Identity Differential Proof:** An issue is marked `CONFIRMED` only when the owner's genuine data appears in the attacker's response payload. `200 OK` alone is never enough: soft-200 error pages, empty collections, and shape mismatches are downgraded to `POTENTIAL` (exit code 0) so your build never breaks on false alarms.
 - **Resource Dependency Graph:** Ingests standard OpenAPI 3.x specifications to build a Directed Acyclic Graph (DAG) connecting producers to consumers (`POST /projects` creates `{id}` $\to$ consumed by `GET /projects/{id}/export`). By propagating ownership rules along DAG edges, APIGuard reaches nested routes where isolated scanners fail—achieving **100% recall on indirect Defect B** where the baseline scored **0%**.
@@ -120,7 +120,7 @@ jobs:
 
 ---
 
-## 📊 Measured Benchmark Results
+## Measured Benchmark Results
 
 Every metric below was measured by running both scanners against the bundled demo target API (`http://127.0.0.1:8000/target`); requests are delivered in-process, and the integration tests run the same scanners over real sockets. Ground truth is loaded from `benchmarks/manifests/*.json` (never accessed by scanners during execution). The numbers come straight from [`benchmarks/results.json`](benchmarks/results.json).
 
@@ -138,7 +138,7 @@ Every metric below was measured by running both scanners against the bundled dem
 
 > **Note on Hygiene & Passive Findings:** In `Variant MISCONFIG`, APIGuard confirms 100% (3/3) of the ground-truth misconfigurations and also reports hygiene findings (missing `X-Content-Type-Options: nosniff`, missing `no-store` `Cache-Control` on authenticated sensitive data, and undocumented HTTP status codes) with **zero extra network requests**. Hygiene findings are listed under `not_scored` in the variant manifest, so they are printed but excluded from recall and precision. Passive findings are reported as CONFIRMED (observed facts) with exit code 0 by default; use `--fail-on low` or `--fail-on medium` to enforce them in CI/CD gates.
 
-### 🔬 Controlled Ablation Study
+### Controlled Ablation Study
 
 - **Graph Scanner with Propagation OFF:** the scanner stops after the main read route and never tests the nested routes, so it misses the indirect defect (**0% recall**, 0 of 1, 6 requests).
 - **Oracle Baseline (Hand-Tagged Rules on Every Route):** Matches APIGuard at 100% recall (9 requests vs 15), but requires a human to write a security rule for every route in advance.
@@ -153,16 +153,17 @@ Every metric below was measured by running both scanners against the bundled dem
 ## 🌐 Dashboard & Live Hosted Demo
 
 👉 **[Launch APIGuard Live Demo (GitHub Pages)](https://soul-ninja.github.io/APIGuard/)**
+👉 **[Launch APIGuard on Vercel](https://apiguard-adhyan-25.vercel.app/)**
 
 Try APIGuard directly in your browser with zero installation:
-- ⚡ **Interactive Dependency DAG:** Explore operation and resource dependencies with Dagre auto-layout.
-- 🎯 **Real-Time Audit Replay:** Click **"RUN EXECUTION AUDIT"** to watch live SSE event propagation and node transitions.
-- 🧪 **Showcase Mode:** Click **"Showcase: all 5 checks"** in the toolbar to activate BOLA, BFLA, BOPLA, AUTH, and MISCONFIG simultaneously.
-- 🔍 **Differential Inspector:** Inspect leaked victim attributes side-by-side with reproduction cURL commands.
-- 📄 **Executive Audit Report Export:** Download formatted Markdown (`.md`) or printable HTML pentest reports.
-- 📊 **Empirical Benchmark Panel:** Review measured recall, precision, and ablation comparison tables.
+-  **Interactive Dependency DAG:** Explore operation and resource dependencies with Dagre auto-layout.
+-  **Real-Time Audit Replay:** Click **"RUN EXECUTION AUDIT"** to watch live SSE event propagation and node transitions.
+-  **Showcase Mode:** Click **"Showcase: all 5 checks"** in the toolbar to activate BOLA, BFLA, BOPLA, AUTH, and MISCONFIG simultaneously.
+-  **Differential Inspector:** Inspect leaked victim attributes side-by-side with reproduction cURL commands.
+-  **Executive Audit Report Export:** Download formatted Markdown (`.md`) or printable HTML pentest reports.
+-  **Empirical Benchmark Panel:** Review measured recall, precision, and ablation comparison tables.
 
-> **Note:** The hosted demo replays genuine engine runs recorded by [`scripts/record_demo.py`](scripts/record_demo.py). Custom OpenAPI schema ingestion and live model calls require running the engine locally.
+> **Note:** The GitHub Pages demo replays genuine engine runs recorded by [`scripts/record_demo.py`](scripts/record_demo.py). The Vercel deployment serves the live FastAPI backend alongside the dashboard. Custom OpenAPI schema ingestion, scans against your own API, and live model calls are available there; scan history in the hosted Vercel instance uses temporary serverless storage.
 
 ### Demo Screenshots
 
@@ -178,7 +179,7 @@ Try APIGuard directly in your browser with zero installation:
 
 ---
 
-## 🛠️ System Architecture & Technology Stack
+##  System Architecture & Technology Stack
 
 ```
                      ┌──────────────────────────────────────────────┐
@@ -220,7 +221,7 @@ Try APIGuard directly in your browser with zero installation:
 
 ---
 
-## ⚖️ Safety & Architectural Guarantees
+##  Safety & Architectural Guarantees
 
 | Category | Status | Details |
 |---|:---:|---|
@@ -232,7 +233,7 @@ Try APIGuard directly in your browser with zero installation:
 
 ---
 
-## 📑 Report Formats & CI Options
+##  Report Formats & CI Options
 
 APIGuard produces three machine-readable and developer-friendly audit report formats:
 
@@ -260,7 +261,7 @@ The `--fail-on` flag controls CI exit codes based on finding severities:
 
 ---
 
-## 🎨 Design: Paper & Grace
+##  Design: Paper & Grace
 
 The dashboard uses a light pixel theme: cream paper with a faint grid, chunky black pixel type with a lime shadow, and gold and moss accents. All the scenery (ruins, a resting knight, a golden tree, a thin golden ring) lives in the banner at the top, so the working panels stay plain and easy to read. The chevron in the toolbar hides the banner to give the panels more room (the choice is remembered; the banner starts open).
 
@@ -320,7 +321,7 @@ APIGuard/
 
 ---
 
-## 🗺️ Roadmap (Future Scope)
+##  Roadmap (Future Scope)
 
 Planned, not shipped. Full detail in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
@@ -340,7 +341,7 @@ Planned, not shipped. Full detail in [`docs/ROADMAP.md`](docs/ROADMAP.md).
 4. **Safe mutation gate:** mutating HTTP verbs are turned off by default to protect target data integrity. The setup step still creates one test record per scan and leaves it behind.
 5. **Dry run is a preview:** it lists a setup, control and probe step per route. The live scan reuses one created record, so it sends fewer requests.
 6. **Benchmark scope:** measured on our own target with our own answer key, against a baseline that only tests routes it has a rule for.
-7. **Hosted demo is a replay:** the GitHub Pages build replays recorded runs; importing a spec and calling a live model need the local backend.
+7. **GitHub Pages demo is a replay:** GitHub Pages replays recorded runs; importing a spec and calling a live model need the Vercel backend or a local engine.
 8. **BFLA detection scope:** Broken Function Level Authorization (OWASP API5) verifies admin privilege boundaries for operations flagged via `admin_operations` patterns, `/admin` path segments, or the `admin` OpenAPI tag. An admin identity executes control calls while the attacker executes probes. Admin routes with path parameters resolve IDs harvested earlier in the scan; unharvested parameters are skipped (`needs path parameter {name}`) without false-secure reporting, and failed admin controls are recorded as skips with HTTP status. A probe is only CONFIRMED when returning 2xx with a non-empty payload structurally matching the admin control response; soft-200 error payloads, empty collections, or divergent shapes are classified as POTENTIAL (confidence ≤ 0.5, exit code 0). Real credential tokens are never exposed in reproduction artifacts, using `<USER_B_TOKEN>` placeholders.
 9. **BOPLA detection scope:** Broken Object Property Level Authorization (OWASP API3) operates in two complementary modes. Part A (active mass assignment) injects unauthorized properties (`role`, `is_admin`, and resource `owner_field`) into object creation and mutation requests. A finding is CONFIRMED if the read-back response contains the injected property with the assigned value and that property is not documented as writable in the OpenAPI schema; if the server echoes the property in the creation response without persistence, it is classified as POTENTIAL (confidence ≤ 0.5). PATCH/PUT property injections follow the `--mutations` safety gate. Part B (passive excessive data exposure) inspects all 2xx JSON responses for undocumented properties matching sensitive patterns (`password`, `hash`, `secret`, `token`, etc.), confirming leaks with masked previews (`***`) and zero additional network requests. Operations lacking documented response schemas are recorded as coverage skips rather than false positives. Real credential tokens are never exposed in reproduction artifacts, using `<USER_A_TOKEN>` and `<USER_B_TOKEN>` placeholders.
 10. **Broken Authentication detection scope:** Broken Authentication (OWASP API2) tests operations where the owner control call succeeded, replaying the exact request under four deterministic tampering strategies: missing authorization headers, invalid/garbage tokens, JWT header manipulation (the `alg:none` bypass with stripped signature and signature alteration), and expired tokens if configured in the profile (`expired_token`). Operations marked public in the OpenAPI specification (`security: []` or no security requirement defined) and operations lacking a successful owner control call are recorded as coverage skips. A finding is CONFIRMED only when the tampered request returns 2xx and the response payload structurally matches the owner's control response; 2xx responses with error-looking bodies, empty payloads, or divergent structures are classified as POTENTIAL (confidence ≤ 0.5, exit code 0). Rate-limiting and credential brute-force attacks are intentionally excluded as out-of-scope load tests. Real and forged token values are never exposed in reproduction artifacts, using token descriptions and standard `<GARBAGE_TOKEN>`, `<ALG_NONE_JWT>`, `<ALTERED_SIGNATURE_JWT>`, and `<EXPIRED_TOKEN>` placeholders.

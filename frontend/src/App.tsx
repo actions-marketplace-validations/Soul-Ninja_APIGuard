@@ -31,6 +31,7 @@ import { BrandDock } from './components/BrandDock';
 import { useMediaQuery } from './hooks/useMediaQuery';
 import type { Finding, DryRunResponse } from './types';
 import { apiClient, IS_DEMO } from './api/client';
+import { ThemeToggle } from './ThemeToggle';
 
 
 
@@ -46,6 +47,14 @@ const scrollToSection = (id: SectionId) => {
 };
 
 export default function App() {
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      const requested = new URLSearchParams(window.location.search).get('theme');
+      if (requested === 'dark' || requested === 'light') return requested;
+      return localStorage.getItem('apiguard.theme') === 'dark' ? 'dark' : 'light';
+    }
+    catch { return 'light'; }
+  });
   const { nodes, edges, isLoading: isGraphLoading, importSpec, loadGraph } = useGraph();
   const { 
     isScanning, 
@@ -74,6 +83,7 @@ export default function App() {
       return false;
     }
   });
+  const latestPortfolioThemeRequest = useRef(-1);
   // On a wide screen the wordmark flies into the toolbar as the logo; on a narrow one the banner just scrolls away
   const wide = useMediaQuery('(min-width: 1240px)');
   const logoDocks = !bannerCollapsed && wide;
@@ -286,6 +296,54 @@ export default function App() {
   const modelOk = modelStatusText.startsWith('model call: tested');
   const modelWarn = modelStatusText.includes('configured');
 
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document.documentElement.style.colorScheme = theme;
+    try { localStorage.setItem('apiguard.theme', theme); } catch { /* storage may be blocked */ }
+  }, [theme]);
+
+  useEffect(() => {
+    const handlePortfolioTheme = (event: MessageEvent) => {
+      const message = event.data;
+      const trustedOrigin = event.origin === 'https://adhyan-25.github.io'
+        || event.origin === 'https://portfolio-mocha-phi-xhl5xlv3sa.vercel.app'
+        || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(event.origin);
+      if (event.source !== window.parent || !trustedOrigin) return;
+      if (message?.type !== 'portfolio:set-theme') return;
+      if ((message.theme !== 'light' && message.theme !== 'dark') || !Number.isInteger(message.requestId)) return;
+      if (message.requestId < latestPortfolioThemeRequest.current) return;
+
+      latestPortfolioThemeRequest.current = message.requestId;
+      document.documentElement.dataset.theme = message.theme;
+      document.documentElement.style.colorScheme = message.theme;
+      try { localStorage.setItem('apiguard.theme', message.theme); } catch { /* storage may be blocked */ }
+      setTheme(message.theme);
+
+      // Acknowledge after React has rendered and the browser has had a paint opportunity.
+      window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+        if (latestPortfolioThemeRequest.current !== message.requestId) return;
+        window.parent.postMessage(
+          { type: 'portfolio:theme-applied', theme: message.theme, requestId: message.requestId },
+          event.origin,
+        );
+      }));
+    };
+    window.addEventListener('message', handlePortfolioTheme);
+    let parentOrigin: string | null = null;
+    try {
+      const candidate = new URL(document.referrer).origin;
+      if (candidate === 'https://adhyan-25.github.io'
+        || candidate === 'https://portfolio-mocha-phi-xhl5xlv3sa.vercel.app'
+        || /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(candidate)) {
+        parentOrigin = candidate;
+      }
+    } catch { /* direct visits have no portfolio referrer */ }
+    if (parentOrigin && window.parent !== window) {
+      window.parent.postMessage({ type: 'portfolio:theme-ready' }, parentOrigin);
+    }
+    return () => window.removeEventListener('message', handlePortfolioTheme);
+  }, []);
+
   return (
     <div className="min-h-screen w-full text-slate-200 flex flex-col">
 
@@ -371,6 +429,7 @@ export default function App() {
           <button className="btn-ghost" onClick={toggleBanner} title={bannerCollapsed ? 'Show the banner' : 'Hide the banner'} aria-label={bannerCollapsed ? 'Show the banner' : 'Hide the banner'}>
             {bannerCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
+          <ThemeToggle theme={theme} onChange={setTheme} />
 
           <button
             onClick={handleRunScan}
